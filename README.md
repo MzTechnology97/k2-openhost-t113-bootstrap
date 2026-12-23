@@ -7,10 +7,10 @@
 > In OpenHost mode the **nozzle and chamber cameras** cannot be managed by the T113 and must be rewired directly to the external Linux host, and the printer's **external USB port** cannot be used to print and stops working completely in gadget mode.
 > Read the [disclaimer and hardware limitations](https://github.com/MzTechnology97/K2-OpenHost/blob/main/docs/en/DISCLAIMER.md) before using this.
 
-> **Status: slot B runs on the reference printer since 2026-10-06** (0.1.1, kept as the default, checked with a full power cycle). The first install (0.1.0) found six problems, fixed in 0.1.1. The first MCU firmware update (1.1.7.0) flashed motors, extruder and RFID, and also the CFS, which was not asked for; a custom CFS image did not start. Both are fixed in 0.1.2, whose tools run on the reference printer (copied by hand); the 0.1.2 image itself is not installed yet. See [What was tested](#what-was-tested).
+> **Status: slot B is the default on the reference printer since 2026-10-06, and the printer prints on it every day.** It runs the 0.1.1 image with the 0.1.3 programs installed by `t113 update`, the K2-OpenHost HelixScreen fork, and boards flashed to Creality 1.1.7.0 from slot B. A new install builds its own image from this repository, with the current programs already inside; that path has been built and checked, not yet installed on a second printer. See [What was tested](#what-was-tested).
 
 > [!IMPORTANT]
-> **Firmware version.** This work was prepared and tested on the K2 Pro stock firmware **1.1.0.94**, the version on the reference printer. Newer Creality releases are accepted: slot B is built from them only when the boot scripts it changes are identical to the reviewed ones (true for 1.1.7.0), and the installer warns and asks for confirmation. **On any firmware other than 1.1.0.94, the correct operation of the bootstrap and of the T113 USB gadget (OTG) mode is not guaranteed.**
+> **Firmware version.** This work was prepared and tested on the K2 Pro stock firmware **1.1.0.94**, the version on the reference printer. Newer Creality releases are accepted: slot B is built from them only when the boot scripts it changes are identical to the reviewed ones (true for 1.1.7.0, 1.1.7.1 and 1.1.8.3), and the installer warns and asks for confirmation. **On any firmware other than 1.1.0.94, the correct operation of the bootstrap and of the T113 USB gadget (OTG) mode is not guaranteed.**
 
 This repository is part of [K2-OpenHost](https://github.com/MzTechnology97/K2-OpenHost):
 
@@ -489,7 +489,7 @@ python3 fetch-stock-ota.py 1.1.0.94 stock         # or "latest"
 | --- | --- |
 | Slot B file list vs stock squashfs | only the intended changes; all other files identical, permissions included |
 | Stock OTA download from Creality's CDN | 1.1.0.94 kernel/rootfs MD5 identical to the validated base |
-| Newer release 1.1.7.0 | boot scripts slot B changes identical to 1.1.0.94, same services, kernel 5.4.61 with gadget serial and OTG manager; slot B builds with the "not tested" warning. Not booted. |
+| Newer releases 1.1.7.0, 1.1.7.1, 1.1.8.3 | downloaded, MD5 checked and built into slot B on a clean Debian 12 (2026-12-24): the boot scripts slot B changes are identical to 1.1.0.94, and the build gives the "not tested" warning. Not booted. |
 | Scripts with the printer's own BusyBox and Python 3.9 (chroot) | syntax checks pass |
 | Bridge with pseudo-terminals | 10 KB binary both ways, no CR/LF changes, a stalled side does not block the other, clean stop |
 | Bridge on the reference printer, from RAM in slot A (benchmarks in [USB_BRIDGE](https://github.com/MzTechnology97/K2-OpenHost/blob/main/docs/en/USB_BRIDGE.md)) | 10-minute windows with XY motion, the extruder turning cold and RFID reads: same round trips as the original bridge within the spread between identical runs, 1.0–1.2% CPU on Main, 0 UART errors, 0 queued or dropped bytes |
@@ -503,4 +503,4 @@ python3 fetch-stock-ota.py 1.1.0.94 stock         # or "latest"
 | `k2oh-mcu-fw update` to 1.1.7.0 (0.1.1, 2026-10-06) | downloaded and checked on the printer; `apply` stopped the bridges, cycled the rail and ran `mcu_update`: X/Y motors and extruder `mot2_…071` → `081`, RFID `009` → `010`, Main and Nozzle unchanged, all started. The **CFS was flashed too (113 → 153) without `--cfs`**: fixed in 0.1.2 |
 | Custom CFS image through `apply --cfs --cfs-image` (0.1.1, 2026-10-06) | flashed, but the CFS loader refused to start it (`start_app NACK`): the staged copy's name made `mcu_util_485` write `3cf3385dcbc5` as its version. Recovered with a normal `mcu_update` (stock 153). Fixed in 0.1.2 (stock name), **not retried yet** |
 | 0.1.2 CFS list held aside (reference printer) | `mcu_update` with an empty `fw/cfs/version.json`: every board started, CFS not flashed; `hold_cfs_list` and the writable-layer cleanup run with the printer's BusyBox |
-| Still to run on hardware | a stock `apply --cfs` with the held list; a custom CFS image with the stock name; installing the 0.1.2 image (its tools were copied by hand into the running slot B) |
+| Still to run on hardware | a stock `apply --cfs` with the held list; installing an image built from 0.1.2 or later; a base release other than 1.1.0.94 |
